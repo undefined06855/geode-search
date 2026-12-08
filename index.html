@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Geode Search</title>
+
+        <link rel="stylesheet" href="style.css">
+
+        <script src="/dt.js" type="module"></script>
+        <script src="/Result.js" type="module"></script>
+        <script src="/main.js" type="module"></script>
+    </head>
+    <body>
+        <main>
+            <div id="search">
+                <input type="text" id="query" autocomplete="off" aria-label="search query" placeholder="Search Geode mods..." />
+                <button id="use-regex" class="checkbox check-disabled"><img src="/resources/regex.svg" alt="Use regex" /></button>
+                <button id="case-sensitive" class="checkbox check-disabled"><img src="/resources/case.svg" alt="Case sensitive" /></button>
+                <input type="text" id="mod-filter" autocomplete="off" aria-label="mod filter" placeholder="Filter by mod ID (optional)" />
+                <input type="text" id="file-glob" autocomplete="off" aria-label="glob filter" placeholder="Filter by filename (optional)" />
+                <button id="search-button"><img src="/resources/search.svg" alt="Search" /></button>
+            </div>
+            <div id="err"></div>
+            <div id="results">
+                <div id="loading" class="keep">loding...</div>
+                <div id="no-results" class="keep">(No results)</div>
+            </div>
+        </main>
+    </body>
+</html>
