@@ -9,6 +9,8 @@ async function search() {
     let modFilter = /** @type {string} */ (document.querySelector("input#mod-filter").value);
     let fileGlob = /** @type {string} */ (document.querySelector("input#file-glob").value);
 
+    if (query.trim() == "") return;
+
     let main = document.querySelector("main");
     let results = document.querySelector("#results");
     let err = document.querySelector("#err");
@@ -101,3 +103,11 @@ document.querySelector("input#query").addEventListener("keydown", event => {
         search();
     }
 });
+
+let url = new URL(window.location.href);
+for (let [ key, value ] of url.searchParams.entries()) {
+    if (document.querySelector(`input#${key}`)) document.querySelector(`input#${key}`).value = value;
+    if (document.querySelector(`button#${key}`)?.classList.contains("checkbox")) document.querySelector(`button#${key}`).click();
+}
+
+if (url.searchParams.get("query")) search();
