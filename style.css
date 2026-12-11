@@ -254,6 +254,11 @@ div.result {
 
                 .line {
                     white-space: pre;
+                    cursor: pointer;
+
+                    &:hover > span {
+                        background-color: var(--lighter-background-color);
+                    }
 
                     .match {
                         background-color: #6b6b29;
