@@ -1,47 +1,79 @@
-import $ from "./dt.js"
+import $ from "./dt.js";
+// import hljs from "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/es/highlight.min.js";
 
 export default class Result {
     /**
      * @param {any} data
      */
     constructor(data) {
-        let split = data.path.split("/", 2);
-        this.modID = split[0];
-        this.path = split[1];
+        let split = data.path.split("/");
+        this.modID = split.shift();
+        this.path = split.join("/");
 
-        let lineNumbers = $`div.line-nums`();
-        for (let i = 0; i < data.lines.split("\n").length; i++) {
-            lineNumbers.appendChild($`div.line-num`(data.lineStart + i));
-        }
+        let contents = [];
+        for (let block of data.lines) {
+            let wrapper = $`div.wrapper`();
 
-        let lines = $`div.lines`();
-        outer: for (let [i, line] of Object.entries(data.lines.split("\n"))) {
-            for (let match of data.matches) {
-                if (match.line != i) continue;
-
-                // this line has a match in it
-                let pre = line.slice(0, match.start);
-                let post = line.slice(match.end);
-
-                lines.appendChild($`div.line`($`span`(pre), $`span.match`(match.text), $`span`(post)));
-
-                continue outer;
+            let lineNumbers = $`div.line-nums`();
+            for (let i = 0; i < block.line.split("\n").length; i++) {
+                lineNumbers.appendChild($`div.line-num`(block.start + i));
             }
 
-            // this line does not have a match in it
-            lines.appendChild($`div.line`($`span`(line)));
+            let lines = $`div.lines`();
+            let lineNumber = block.start - 1;
+            for (let line of block.line.split("\n")) {
+                lineNumber++;
+
+                let matchesThisLine = data.matches
+                    .filter(match => match.line == lineNumber)
+                    .sort((a, b) => a.start - b.start);
+
+                if (matchesThisLine.length == 0) {
+                    if (line.trim() == "") line = " ";
+                    lines.appendChild($`div.line`(line));
+                    continue;
+                }
+
+                let spans = [];
+                let cursor = 0;
+                for (let match of matchesThisLine) {
+                    spans.push($`span`(line.slice(cursor, match.start)));
+                    spans.push($`span.match`(match.text));
+                    cursor = match.end;
+                }
+
+                spans.push($`span`(line.slice(cursor)));
+
+                lines.appendChild($`div.line`(...spans));
+            }
+
+            // hljs.highlightElement(lines);
+
+            wrapper.appendChild(lineNumbers);
+            wrapper.appendChild(lines);
+
+            contents.push(wrapper);
+            contents.push($`div.separator`());
         }
+
+        contents.pop();
 
         this.title = $`div.name`(this.modID);
         this.element = $`div.result`(
-            this.title,
-            $`div.content`(lineNumbers, lines)
+            $`div.title.row`(
+                $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo` }),
+                this.title,
+                $`div.path`(this.path)
+            ),
+            $`div.contents.col`(...contents)
         );
 
         this.fetchInfo();
     }
 
     async fetchInfo() {
+        // TODO: cache
+        // TODO: also use this to get file paths
         let res = await fetch(`https://search.undefined0.dev/api/mod/${this.modID}`);
         let json = await res.json();
 

@@ -4,26 +4,25 @@ async function search() {
     let query = /** @type {string} */ (document.querySelector("input#query").value);
     let useRegex = document.querySelector("button#use-regex").classList.contains("check-enabled");
     let caseSensitive = document.querySelector("button#case-sensitive").classList.contains("check-enabled");
+    let matchWord = document.querySelector("button#match-word").classList.contains("check-enabled");
     let modFilter = /** @type {string} */ (document.querySelector("input#mod-filter").value);
     let fileGlob = /** @type {string} */ (document.querySelector("input#file-glob").value);
 
+    let main = document.querySelector("main");
     let results = document.querySelector("#results");
-    let loading = document.querySelector("#loading");
     let err = document.querySelector("#err");
-    let noResults = document.querySelector("#no-results");
+    let resultCount = document.querySelector("#result-count");
+
+    main.classList.remove("initial");
     err.style.display = "none";
-    noResults.style.display = "none";
-    loading.style.display = "";
+    resultCount.innerText = "Loading...";
 
-    for (let child of results.children) {
-        if (child.classList.contains("keep")) continue;
-
-        child.remove();
-    }
+    results.textContent = "";
 
     let url = new URL(`https://search.undefined0.dev/api/search/${encodeURI(query)}`);
     url.searchParams.set("regex", useRegex);
     url.searchParams.set("caseSensitive", caseSensitive);
+    url.searchParams.set("matchWords", matchWord);
     url.searchParams.set("mod", modFilter);
     url.searchParams.set("glob", fileGlob);
 
@@ -35,7 +34,6 @@ async function search() {
     }
 
     let json = await res.json();
-    loading.style.display = "none";
 
     if (json.error) {
         err.classList.add("error");
@@ -53,7 +51,7 @@ async function search() {
 
     if (json.exitCode == 1) {
         // ripgrep exit code for nothing found
-        noResults.style.display = "";
+        resultCount.innerText = "0 results"
         return;
     }
 
@@ -64,6 +62,8 @@ async function search() {
         err.style.display = "";
         err.innerText = "Premature output, limited number of results shown!";
     }
+
+    resultCount.innerText = `${json.results.length} results`
 
     for (let data of json.results) {
         let result = new Result(data);
@@ -83,6 +83,14 @@ Array.from(document.querySelectorAll(".checkbox")).forEach(button => {
     });
 });
 
-document.querySelector("#search-button").addEventListener("click", () => {
-    search();
+document.querySelector("#search-button").addEventListener("click", search);
+
+if (navigator.userAgentData?.mobile) {
+    document.querySelector("input#query").addEventListener("change", search);
+}
+
+document.querySelector("input#query").addEventListener("keydown", event => {
+    if (event.code == "Enter") {
+        search();
+    }
 });
