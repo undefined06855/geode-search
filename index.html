@@ -21,22 +21,33 @@
     </head>
     <body>
         <main class="initial col">
-            <div id="search" class="row">
-                <div id="inputs" class="col">
-                    <div class="row wrap">
-                        <input type="text" id="query" autocomplete="off" aria-label="search query" placeholder="Search..." />
-                        <div id="buttons" class="row">
-                            <button id="use-regex" class="checkbox check-disabled"><img src="/resources/regex.svg" alt="Use regex" /></button>
-                            <button id="case-sensitive" class="checkbox check-disabled"><img src="/resources/case.svg" alt="Case sensitive" /></button>
-                            <button id="match-word" class="checkbox check-disabled"><img src="/resources/word.svg" alt="Match whole word" /></button>
+            <div id="search" class="col">
+                <div class="row">
+                    <h1>
+                        Geode Mod Search
+
+                        <a href="https://github.com/undefined06855/geode-search" id="github-icon">
+                            <img src="/resources/github.png" alt="GitHub Logo" />
+                        </a>
+                    </h1>
+                </div>
+                <div class="row">
+                    <div id="inputs" class="col">
+                        <div class="row wrap">
+                            <input type="text" id="query" autocomplete="off" aria-label="search query" placeholder="Search..." />
+                            <div id="buttons" class="row">
+                                <button id="use-regex" class="checkbox check-disabled"><img src="/resources/regex.svg" alt="Use regex" /></button>
+                                <button id="case-sensitive" class="checkbox check-disabled"><img src="/resources/case.svg" alt="Case sensitive" /></button>
+                                <button id="match-word" class="checkbox check-disabled"><img src="/resources/word.svg" alt="Match whole word" /></button>
+                            </div>
+                        </div>
+                        <div id="filters" class="row wrap">
+                            <input type="text" id="mod-filter" autocomplete="off" aria-label="mod filter" placeholder="Filter by mod ID (optional)" />
+                            <input type="text" id="file-glob" autocomplete="off" aria-label="glob filter" placeholder="Filter by filename (optional)" value="*.cpp" />
                         </div>
                     </div>
-                    <div id="filters" class="row wrap">
-                        <input type="text" id="mod-filter" autocomplete="off" aria-label="mod filter" placeholder="Filter by mod ID (optional)" />
-                        <input type="text" id="file-glob" autocomplete="off" aria-label="glob filter" placeholder="Filter by filename (optional)" value="*.cpp" />
-                    </div>
+                    <button id="search-button"><img src="/resources/search.svg" alt="Search" /></button>
                 </div>
-                <button id="search-button"><img src="/resources/search.svg" alt="Search" /></button>
             </div>
             <div id="err"></div>
             <div id="result-count"></div>

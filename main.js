@@ -17,6 +17,7 @@ async function search() {
     let resultCount = document.querySelector("#result-count");
 
     main.classList.remove("initial");
+    document.querySelector("div#search h1").style.display = "none";
     err.style.display = "none";
     resultCount.innerText = "Loading...";
 
