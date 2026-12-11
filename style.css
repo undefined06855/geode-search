@@ -63,6 +63,7 @@ main {
     align-items: center;
 
     padding: 20px;
+    font-size: 17px;
 
     div#search {
         padding: 10px;
@@ -94,6 +95,11 @@ main {
         width: 90%;
         max-width: 800px;
         gap: 10px;
+
+        img.sog {
+            width: 60%;
+            height: 100px;
+        }
     }
 
     &.initial {
@@ -108,8 +114,9 @@ main {
 }
 
 input {
+    font-size: inherit;
     height: 30px;
-    padding: 5px;
+    padding: 16px 8px;
     background-color: var(--input-background-color);
     border: 2px solid var(--lighter-background-color);
     color: inherit;
@@ -124,8 +131,8 @@ button {
 }
 
 .checkbox {
-    width: 30px;
-    height: 30px;
+    width: 35px;
+    height: 35px;
 
     background-color: var(--input-background-color);
     border: 2px solid var(--lighter-background-color);
@@ -135,7 +142,7 @@ button {
     align-items: center;
 
     > img {
-        width: 130%;
+        width: 110%;
     }
 
     /* grey it out a bit */
@@ -161,18 +168,41 @@ div.result {
         gap: 5px;
         align-items: center;
         margin-bottom: 5px;
+        overflow-x: auto;
+        padding: 0px 5px;
 
-        .logo { height: 1em; }
+        .logo {
+            height: 1em;
+            width: 1em;
+        }
+
+        .name {
+            text-decoration: none;
+            color: inherit;
+        }
+
         .path {
             font-family: "JetBrains Mono", monospace;
-            font-size: smaller;
+            font-size: 14px;
             margin-left: auto;
+            color: inherit;
+
+            &:is(a)::after {
+                content: "";
+                display: inline-block;
+                height: 1em;
+                width: 1em;
+                background-size: 1em 1em;
+                background-position: 2px 2px;
+                background-repeat: no-repeat;
+                background-image: url("/resources/link.svg");
+            }
         }
     }
 
     .contents {
         font-family: "JetBrains Mono", monospace;
-        font-size: small;
+        font-size: 15px;
         gap: 10px;
 
         .separator {
@@ -192,15 +222,17 @@ div.result {
             position: relative;
 
             .line-nums {
-                width: 40px;
+                width: 30px;
                 position: absolute;
                 left: 0px;
+                text-align: right;
             }
 
             .lines {
                 overflow-x: auto;
+                overflow-y: hidden;
 
-                margin-left: 30px;
+                margin-left: 40px;
 
                 .line {
                     white-space: pre;

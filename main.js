@@ -1,3 +1,4 @@
+import $ from "./dt.js";
 import Result from "./Result.js";
 
 async function search() {
@@ -57,10 +58,12 @@ async function search() {
 
     // 143 = 128+sigterm (15)
     // both of these should be true but might as well check both
+    let premature = false;
     if (json.exitCode == 143 || json.premature) {
         err.classList.remove("error");
         err.style.display = "";
         err.innerText = "Premature output, limited number of results shown!";
+        premature = true;
     }
 
     resultCount.innerText = `${json.results.length} results`
@@ -68,6 +71,10 @@ async function search() {
     for (let data of json.results) {
         let result = new Result(data);
         results.appendChild(result.element);
+    }
+
+    if (premature) {
+        results.appendChild($`img.sog`().$({ src: "/resources/sog.jpeg" }))
     }
 }
 

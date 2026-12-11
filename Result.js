@@ -10,6 +10,11 @@ export default class Result {
         this.modID = split.shift();
         this.path = split.join("/");
 
+        this.data = data;
+
+        /** @type {string | undefined} */
+        this.url = undefined;
+
         let contents = [];
         for (let block of data.lines) {
             let wrapper = $`div.wrapper`();
@@ -24,13 +29,24 @@ export default class Result {
             for (let line of block.line.split("\n")) {
                 lineNumber++;
 
+                let thisLineLineNumber = lineNumber; // ?????
+                let makeLineElement = children => {
+                    let lineEl = $`div.line`(...children);
+                    lineEl.addEventListener("click", () => {
+                        if (!this.url) return;
+                        window.open(`${this.url}#L${thisLineLineNumber}`, "_blank");
+                    });
+
+                    return lineEl;
+                }
+
                 let matchesThisLine = data.matches
                     .filter(match => match.line == lineNumber)
                     .sort((a, b) => a.start - b.start);
 
                 if (matchesThisLine.length == 0) {
                     if (line.trim() == "") line = " ";
-                    lines.appendChild($`div.line`(line));
+                    lines.appendChild(makeLineElement([ $`span`(line) ]));
                     continue;
                 }
 
@@ -43,8 +59,8 @@ export default class Result {
                 }
 
                 spans.push($`span`(line.slice(cursor)));
+                lines.appendChild(makeLineElement(spans));
 
-                lines.appendChild($`div.line`(...spans));
             }
 
             // hljs.highlightElement(lines);
@@ -58,12 +74,13 @@ export default class Result {
 
         contents.pop();
 
-        this.title = $`div.name`(this.modID);
+        this.titleElement = $`a.name`(this.modID).$({ href: `https://geode-sdk.org/mods/${this.modID}`, target: "_blank" });
+        this.pathElement = $`div.path`(this.path);
         this.element = $`div.result`(
             $`div.title.row`(
                 $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo` }),
-                this.title,
-                $`div.path`(this.path)
+                this.titleElement,
+                this.pathElement
             ),
             $`div.contents.col`(...contents)
         );
@@ -73,14 +90,23 @@ export default class Result {
 
     async fetchInfo() {
         // TODO: cache
-        // TODO: also use this to get file paths
         let res = await fetch(`https://search.undefined0.dev/api/mod/${this.modID}`);
         let json = await res.json();
 
         if (json.error?.endsWith("not found")) {
-            this.title.innerText = `Unknown (${this.title.innerText})`;
+            this.titleElement.innerText = `Unknown (${this.titleElement.innerText})`;
         } else {
-            this.title.innerText = json.name;
+            this.titleElement.innerText = json.name;
         }
+
+        let branch = json.main_ref.split("/").pop();
+        this.url = `${json.repo_site}/${json.username}/${json.repo}/tree/${branch}/${this.path}`;
+
+        this.pathElement.replaceWith(
+            $`a.path`(this.pathElement.innerText).$({
+                href: this.url,
+                target: "_blank"
+            })
+        );
     }
 };
