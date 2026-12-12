@@ -9,7 +9,7 @@ String.template = function(strings, ...values) {
 
 /**
  * @param  {...any} args
- * @returns {(...args: any) => HTMLElement & { $: (props: any) => void }}}
+ * @returns {(...args: any) => HTMLElement & { $: (props: any) => HTMLElement }}}
  */
 export default function $(...args) {
     // @ts-ignore
