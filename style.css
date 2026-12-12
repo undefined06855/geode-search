@@ -254,6 +254,7 @@ div.result {
 
                 .line {
                     white-space: pre;
+                    tab-size: 4;
                     cursor: pointer;
 
                     &:hover > span {
