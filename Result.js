@@ -107,7 +107,7 @@ export default class Result {
         } else {
             // https://codeberg.org/RayDeeUx/GDMPlayLayerPlayerObjectRequests/src/branch/main/src/main.cpp
             // https://git.eclipse.menu/undefined06855/eclipse-better/src/branch/main/main.py
-            this.url = `${json.repo_site}/${json.username}/${json.repo}/src/brain/${branch}/${this.path}`;
+            this.url = `${json.repo_site}/${json.username}/${json.repo}/src/branch/${branch}/${this.path}`;
         }
 
         this.pathElement.replaceWith(
