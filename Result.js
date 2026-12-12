@@ -101,7 +101,7 @@ export default class Result {
 
         let branch = json.main_ref.split("/").pop();
 
-        if (json.repo_site.contains("github")) {
+        if (json.repo_site.includes("github")) {
             // https://github.com/undefined06855/Rewind/blob/main/src/settings.cpp
             this.url = `${json.repo_site}/${json.username}/${json.repo}/tree/${branch}/${this.path}`;
         } else {
