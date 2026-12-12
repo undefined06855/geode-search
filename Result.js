@@ -69,20 +69,34 @@ export default class Result {
             wrapper.appendChild(lines);
 
             contents.push(wrapper);
-            contents.push($`div.separator`());
+            contents.push($`div.separator`("⋮"));
         }
 
         contents.pop();
+
+        let contentsElement = $`div.contents.col`(...contents);
+
+        let minimizeButton = $`img.minimize`().$({ src: `/resources/down.svg` });
+        minimizeButton.addEventListener("click", () => {
+            if (contentsElement.style.height == "0px") {
+                contentsElement.style.height = "";
+                minimizeButton.style.scale = "1 1";
+            } else {
+                contentsElement.style.height = "0px";
+                minimizeButton.style.scale = "1 -1";
+            }
+        });
 
         this.titleElement = $`a.name`(this.modID).$({ href: `https://geode-sdk.org/mods/${this.modID}`, target: "_blank" });
         this.pathElement = $`div.path`(this.path);
         this.element = $`div.result`(
             $`div.title.row`(
+                minimizeButton,
                 $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo`, loading: "lazy" }),
                 this.titleElement,
                 this.pathElement
             ),
-            $`div.contents.col`(...contents)
+            contentsElement
         );
 
         this.fetchInfo();

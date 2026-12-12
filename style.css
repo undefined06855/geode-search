@@ -189,7 +189,12 @@ div.result {
         overflow-x: auto;
         padding: 0px 5px;
 
-        .logo {
+        .minimize {
+            cursor: pointer;
+            transition: scale .2s linear;
+        }
+
+        .logo, .minimize {
             height: 1em;
             width: 1em;
         }
@@ -221,19 +226,14 @@ div.result {
     .contents {
         font-family: "JetBrains Mono", monospace;
         font-size: 15px;
-        gap: 10px;
+
+        interpolate-size: allow-keywords;
+        transition: height .2s cubic-bezier(0, 0.18, 0, 0.9);
+        height: auto;
+        overflow-y: hidden;
 
         .separator {
-            /* align-self: center;
-            height: 10px;
-            width: 70%;
-            border-radius: 2px;
-            background-color: #2e2e45;
-
-            display: flex;
-            justify-content: center;
-            align-items: center; */
-            height: 10px;
+            padding-left: 20px;
         }
 
         .wrapper {
