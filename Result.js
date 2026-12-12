@@ -78,7 +78,7 @@ export default class Result {
         this.pathElement = $`div.path`(this.path);
         this.element = $`div.result`(
             $`div.title.row`(
-                $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo` }),
+                $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo`, loading: "lazy" }),
                 this.titleElement,
                 this.pathElement
             ),
@@ -100,7 +100,15 @@ export default class Result {
         }
 
         let branch = json.main_ref.split("/").pop();
-        this.url = `${json.repo_site}/${json.username}/${json.repo}/tree/${branch}/${this.path}`;
+
+        if (json.repo_site.contains("github")) {
+            // https://github.com/undefined06855/Rewind/blob/main/src/settings.cpp
+            this.url = `${json.repo_site}/${json.username}/${json.repo}/tree/${branch}/${this.path}`;
+        } else {
+            // https://codeberg.org/RayDeeUx/GDMPlayLayerPlayerObjectRequests/src/branch/main/src/main.cpp
+            // https://git.eclipse.menu/undefined06855/eclipse-better/src/branch/main/main.py
+            this.url = `${json.repo_site}/${json.username}/${json.repo}/src/brain/${branch}/${this.path}`;
+        }
 
         this.pathElement.replaceWith(
             $`a.path`(this.pathElement.innerText).$({
