@@ -23,7 +23,7 @@ async function search() {
 
     results.textContent = "";
 
-    let url = new URL(`https://search.undefined0.dev/api/search/${encodeURI(query)}`);
+    let url = new URL(`https://search.undefined0.dev/api/search/${encodeURIComponent(query)}`);
     url.searchParams.set("regex", useRegex);
     url.searchParams.set("caseSensitive", caseSensitive);
     url.searchParams.set("matchWords", matchWord);
