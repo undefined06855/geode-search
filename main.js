@@ -55,7 +55,7 @@ async function search() {
 
     if (json.exitCode == 1) {
         // ripgrep exit code for nothing found
-        resultCount.innerText = "0 results"
+        resultCount.innerText = "0 results! Search better."
         return;
     }
 
@@ -69,12 +69,14 @@ async function search() {
         premature = true;
     }
 
-    resultCount.innerText = `${json.results.length} results`
-
+    let parsedResults = [];
     for (let data of json.results) {
         let result = new Result(data);
         results.appendChild(result.element);
+        parsedResults.push(result);
     }
+
+    resultCount.innerText = `${json.results.length} results from ${new Set(parsedResults.map(result => result.modID)).size} mods`;
 
     if (premature) {
         results.appendChild($`img.sog`().$({ src: "/resources/sog.jpeg" }))
