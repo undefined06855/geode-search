@@ -1,5 +1,16 @@
 import $ from "./dt.js";
-// import hljs from "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/es/highlight.min.js";
+import hljs from "highlight.js/lib/core";
+import c from "highlight.js/lib/languages/c";
+import cpp from "highlight.js/lib/languages/cpp";
+import python from "highlight.js/lib/languages/python";
+import markdown from "highlight.js/lib/languages/markdown";
+import xml from "highlight.js/lib/languages/xml";
+
+hljs.registerLanguage("c", c);
+hljs.registerLanguage("cpp", cpp);
+hljs.registerLanguage("python", python);
+hljs.registerLanguage("markdown", markdown);
+hljs.registerLanguage("xml", xml);
 
 export default class Result {
     /**
@@ -17,58 +28,7 @@ export default class Result {
 
         let contents = [];
         for (let block of data.lines) {
-            let wrapper = $`div.wrapper`();
-
-            let lineNumbers = $`div.line-nums`();
-            for (let i = 0; i < block.line.split("\n").length; i++) {
-                lineNumbers.appendChild($`div.line-num`(block.start + i));
-            }
-
-            let lines = $`div.lines`();
-            let lineNumber = block.start - 1;
-            for (let line of block.line.split("\n")) {
-                lineNumber++;
-
-                let thisLineLineNumber = lineNumber; // ?????
-                let makeLineElement = children => {
-                    let lineEl = $`div.line`(...children);
-                    lineEl.addEventListener("click", () => {
-                        if (!this.url) return;
-                        window.open(`${this.url}#L${thisLineLineNumber}`, "_blank");
-                    });
-
-                    return lineEl;
-                }
-
-                let matchesThisLine = data.matches
-                    .filter(match => match.line == lineNumber)
-                    .sort((a, b) => a.start - b.start);
-
-                if (matchesThisLine.length == 0) {
-                    if (line.trim() == "") line = " ";
-                    lines.appendChild(makeLineElement([ $`span`(line) ]));
-                    continue;
-                }
-
-                let spans = [];
-                let cursor = 0;
-                for (let match of matchesThisLine) {
-                    spans.push($`span`(line.slice(cursor, match.start)));
-                    spans.push($`span.match`(match.text));
-                    cursor = match.end;
-                }
-
-                spans.push($`span`(line.slice(cursor)));
-                lines.appendChild(makeLineElement(spans));
-
-            }
-
-            // hljs.highlightElement(lines);
-
-            wrapper.appendChild(lineNumbers);
-            wrapper.appendChild(lines);
-
-            contents.push(wrapper);
+            contents.push(this.createBlock(block));
             contents.push($`div.separator`("⋮"));
         }
 
@@ -100,6 +60,73 @@ export default class Result {
         );
 
         this.fetchInfo();
+    }
+
+    /**
+     * @param {any} block
+     * @returns {HTMLElement}
+     */
+    createBlock(block) {
+        let wrapper = $`div.wrapper`();
+
+        let lineNumbers = $`div.line-nums`();
+        for (let i = 0; i < block.line.split("\n").length; i++) {
+            lineNumbers.appendChild($`div.line-num`(block.start + i));
+        }
+
+        let lines = $`div.lines`();
+        let lineNumber = block.start - 1;
+        for (let line of block.line.split("\n")) {
+            lineNumber++;
+            let matchesThisLine = this.data.matches
+                .filter(match => match.line == lineNumber)
+                .sort((a, b) => a.start - b.start);
+
+            lines.appendChild(this.createLine(line, matchesThisLine));
+        }
+
+        wrapper.appendChild(lineNumbers);
+        wrapper.appendChild(lines);
+
+        return wrapper;
+    }
+
+    /**
+     * @param {Array<HTMLElement>} children
+     * @param {number} lineNumber
+     * @returns {HTMLElement}
+     */
+    createLineElement(children, lineNumber) {
+        let line = $`div.line`(...children);
+        line.addEventListener("click", () => {
+            if (!this.url) return;
+            window.open(`${this.url}#L${lineNumber}`, "_blank");
+        });
+
+        return line;
+    }
+
+    /**
+     * @param {any} line
+     * @param {Array<any>} matches
+     * @returns {HTMLElement}
+     */
+    createLine(line, matches) {
+        if (matches.length == 0) {
+            if (line.trim() == "") line = " ";
+            return this.createLineElement([ $`span`(line) ])
+        }
+
+        let spans = [];
+        let cursor = 0;
+        for (let match of matches) {
+            spans.push($`span`(line.slice(cursor, match.start)));
+            spans.push($`span.match`(match.text));
+            cursor = match.end;
+        }
+
+        spans.push($`span`(line.slice(cursor)));
+        return this.createLineElement(spans);
     }
 
     async fetchInfo() {
