@@ -61,12 +61,10 @@ async function search() {
 
     // 143 = 128+sigterm (15)
     // both of these should be true but might as well check both
-    let premature = false;
-    if (json.exitCode == 143 || json.premature) {
+    if (json.premature) {
         err.classList.remove("error");
         err.style.display = "";
         err.innerText = "Premature output, limited number of results shown!";
-        premature = true;
     }
 
     let parsedResults = [];
@@ -78,7 +76,7 @@ async function search() {
 
     resultCount.innerText = `${json.results.length} results from ${new Set(parsedResults.map(result => result.modID)).size} mods`;
 
-    if (premature) {
+    if (json.premature) {
         results.appendChild($`img.sog`().$({ src: "/resources/sog.jpeg" }))
     }
 }
