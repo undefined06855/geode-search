@@ -65,6 +65,8 @@ main {
     padding: 20px;
     font-size: 17px;
 
+    gap: 7px;
+
     #err.error {
         font-family: "JetBrains Mono", monospace;
         white-space: pre;
