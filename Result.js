@@ -5,12 +5,14 @@ import cpp from "highlight.js/lib/languages/cpp";
 import python from "highlight.js/lib/languages/python";
 import markdown from "highlight.js/lib/languages/markdown";
 import xml from "highlight.js/lib/languages/xml";
+import plaintext from "highlight.js/lib/languages/plaintext";
 
 hljs.registerLanguage("c", c);
 hljs.registerLanguage("cpp", cpp);
 hljs.registerLanguage("python", python);
 hljs.registerLanguage("markdown", markdown);
 hljs.registerLanguage("xml", xml);
+hljs.registerLanguage("plaintext", plaintext);
 
 export default class Result {
     /**
@@ -74,15 +76,19 @@ export default class Result {
             lineNumbers.appendChild($`div.line-num`(block.start + i));
         }
 
+        let language = this.path.split("/").pop().split(".").pop(); // file extension
+        if (!hljs.getLanguage(language)) language = "text";
+        let highlight = hljs.highlight(block.line, { language, ignoreIllegals: true });
+
         let lines = $`div.lines`();
         let lineNumber = block.start - 1;
-        for (let line of block.line.split("\n")) {
+        for (let line of highlight.value.split("\n")) {
             lineNumber++;
             let matchesThisLine = this.data.matches
                 .filter(match => match.line == lineNumber)
                 .sort((a, b) => a.start - b.start);
 
-            lines.appendChild(this.createLine(line, matchesThisLine));
+            lines.appendChild(this.createLine(line, matchesThisLine, lineNumber));
         }
 
         wrapper.appendChild(lineNumbers);
@@ -92,7 +98,7 @@ export default class Result {
     }
 
     /**
-     * @param {Array<HTMLElement>} children
+     * @param {Array<ChildNode>} children
      * @param {number} lineNumber
      * @returns {HTMLElement}
      */
@@ -107,26 +113,63 @@ export default class Result {
     }
 
     /**
-     * @param {any} line
+     * @param {string} line (the output from highlight.js)
      * @param {Array<any>} matches
+     * @param {number} lineNumber
      * @returns {HTMLElement}
      */
-    createLine(line, matches) {
+    createLine(line, matches, lineNumber) {
+        let htmlHighlightedLine = $`span`();
+        htmlHighlightedLine.innerHTML = line;
+        let children = Array.from(htmlHighlightedLine.childNodes);
+
         if (matches.length == 0) {
-            if (line.trim() == "") line = " ";
-            return this.createLineElement([ $`span`(line) ])
+            if (children.length == 0) {
+                return this.createLineElement([ $`span`(" ") ], lineNumber);
+            } else {
+                return this.createLineElement(children, lineNumber);
+            }
         }
 
-        let spans = [];
-        let cursor = 0;
-        for (let match of matches) {
-            spans.push($`span`(line.slice(cursor, match.start)));
-            spans.push($`span.match`(match.text));
-            cursor = match.end;
+        // get all text nodes
+        /** @type {Array<Text>} */
+        let textNodes = []
+        let walker = document.createTreeWalker(htmlHighlightedLine, NodeFilter.SHOW_TEXT)
+        while (walker.nextNode()) {
+            textNodes.push(walker.currentNode)
         }
 
-        spans.push($`span`(line.slice(cursor)));
-        return this.createLineElement(spans);
+        let offset = 0;
+        for (let textNode of textNodes) {
+            let text = textNode.textContent;
+            let nodeStart = offset;
+            let nodeEnd = offset + text.length;
+            offset = nodeEnd;
+
+            let overlapping = matches.filter(m => m.start < nodeEnd && m.end > nodeStart);
+            if (overlapping.length == 0) continue;
+
+            let parts = [];
+            let pos = 0;
+            for (let match of overlapping) {
+                let start = Math.max(match.start - nodeStart, pos);
+                let end = Math.min(match.end - nodeStart, text.length);
+                if (end <= start) continue;
+
+                if (start > pos) parts.push(document.createTextNode(text.slice(pos, start)));
+                parts.push($`span.match`(text.slice(start, end)));
+                pos = end;
+            }
+
+            if (pos < text.length) parts.push(document.createTextNode(text.slice(pos)));
+
+            textNode.replaceWith(...parts);
+        }
+
+        // the top level nodes may have been replaced, so re-read them
+        children = Array.from(htmlHighlightedLine.childNodes);
+
+        return this.createLineElement(children, lineNumber);
     }
 
     async fetchInfo() {
