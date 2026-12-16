@@ -145,12 +145,12 @@ export default class Result {
             let nodeEnd = offset + text.length;
             offset = nodeEnd;
 
-            let matches = matches.filter(match => match.start < nodeEnd && match.end > nodeStart);
-            if (matches.length == 0) continue;
+            let matchesThisNode = matches.filter(match => match.start < nodeEnd && match.end > nodeStart);
+            if (matchesThisNode.length == 0) continue;
 
             let parts = [];
             let pos = 0;
-            for (let match of matches) {
+            for (let match of matchesThisNode) {
                 let start = Math.max(match.start - nodeStart, pos);
                 let end = Math.min(match.end - nodeStart, text.length);
                 if (end <= start) continue;
