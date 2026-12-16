@@ -76,7 +76,7 @@ export default class Result {
             lineNumbers.appendChild($`div.line-num`(block.start + i));
         }
 
-        let language = this.path.split("/").pop().split(".").pop(); // file extension
+        let language = this.path.split("/").at(-1)?.split(".")?.at(-1); // file extension
         if (!hljs.getLanguage(language)) language = "text";
         let highlight = hljs.highlight(block.line, { language, ignoreIllegals: true });
 
@@ -179,7 +179,7 @@ export default class Result {
             this.titleElement.innerText = json.name;
         }
 
-        let branch = json.main_ref.split("/").pop();
+        let branch = json.main_ref.split("/").at(-1);
 
         if (json.repo_site.includes("github")) {
             // https://github.com/undefined06855/Rewind/blob/main/src/settings.cpp
