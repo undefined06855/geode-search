@@ -121,13 +121,12 @@ export default class Result {
     createLine(line, matches, lineNumber) {
         let htmlHighlightedLine = $`span`();
         htmlHighlightedLine.innerHTML = line;
-        let children = Array.from(htmlHighlightedLine.childNodes);
 
         if (matches.length == 0) {
-            if (children.length == 0) {
+            if (htmlHighlightedLine.childNodes.length == 0) {
                 return this.createLineElement([ $`span`(" ") ], lineNumber);
             } else {
-                return this.createLineElement(children, lineNumber);
+                return this.createLineElement(htmlHighlightedLine.childNodes, lineNumber);
             }
         }
 
@@ -146,12 +145,12 @@ export default class Result {
             let nodeEnd = offset + text.length;
             offset = nodeEnd;
 
-            let overlapping = matches.filter(m => m.start < nodeEnd && m.end > nodeStart);
-            if (overlapping.length == 0) continue;
+            let matches = matches.filter(match => match.start < nodeEnd && match.end > nodeStart);
+            if (matches.length == 0) continue;
 
             let parts = [];
             let pos = 0;
-            for (let match of overlapping) {
+            for (let match of matches) {
                 let start = Math.max(match.start - nodeStart, pos);
                 let end = Math.min(match.end - nodeStart, text.length);
                 if (end <= start) continue;
@@ -166,10 +165,7 @@ export default class Result {
             textNode.replaceWith(...parts);
         }
 
-        // the top level nodes may have been replaced, so re-read them
-        children = Array.from(htmlHighlightedLine.childNodes);
-
-        return this.createLineElement(children, lineNumber);
+        return this.createLineElement(Array.from(htmlHighlightedLine.childNodes), lineNumber);
     }
 
     async fetchInfo() {
