@@ -1,18 +1,41 @@
 import $ from "./dt.js";
-import hljs from "highlight.js/lib/core";
-import c from "highlight.js/lib/languages/c";
-import cpp from "highlight.js/lib/languages/cpp";
-import python from "highlight.js/lib/languages/python";
-import markdown from "highlight.js/lib/languages/markdown";
-import xml from "highlight.js/lib/languages/xml";
-import plaintext from "highlight.js/lib/languages/plaintext";
 
-hljs.registerLanguage("c", c);
-hljs.registerLanguage("cpp", cpp);
-hljs.registerLanguage("python", python);
-hljs.registerLanguage("markdown", markdown);
-hljs.registerLanguage("xml", xml);
-hljs.registerLanguage("plaintext", plaintext);
+class HighlightWebWorker {
+    constructor() {
+        /** @type {Array<Worker>} */
+        this.workers = [];
+
+        /** @type {Record<string, (string) => void>} */
+        this.promises = {};
+
+        // TODO: check browser core count or something
+        for (let i = 0; i < navigator.hardwareConcurrency; i++) {
+            let worker = new Worker("/scripts/highlight-worker.js", { type: "module" });
+            worker.addEventListener("message", event => {
+                if (event.data.id in this.promises) {
+                    this.promises[event.data.id](event.data.highlighted);
+                    delete this.promises[event.data.id];
+                } else {
+                    console.warn(`unknown webworker response ${event.data}`);
+                }
+            });
+
+            this.workers.push(worker);
+        }
+    }
+
+    async highlight(text, language) {
+        return new Promise(resolve => {
+            let id = `${performance.now()} ${Math.random()}`;
+            this.promises[id] = resolve;
+
+            // TODO: make assigning to worker have better logic
+            this.workers[~~(this.workers.length * Math.random())].postMessage({ id, text, language });
+        });
+    }
+};
+
+let manager = new HighlightWebWorker();
 
 export default class Result {
     /**
@@ -28,9 +51,15 @@ export default class Result {
         /** @type {string | undefined} */
         this.url = undefined;
 
+        this.titleElement = undefined;
+        this.pathElement = undefined;
+        this.element = $`div.result`("Loading...");
+    }
+
+    async load() {
         let contents = [];
-        for (let block of data.lines) {
-            contents.push(this.createBlock(block));
+        for (let block of this.data.lines) {
+            contents.push(await this.createBlock(block));
             contents.push($`div.separator`("⋮"));
         }
 
@@ -51,7 +80,7 @@ export default class Result {
 
         this.titleElement = $`a.name`(this.modID).$({ href: `https://geode-sdk.org/mods/${this.modID}`, target: "_blank" });
         this.pathElement = $`div.path`(this.path);
-        this.element = $`div.result`(
+        let element = $`div.result`(
             $`div.title.row`(
                 minimizeButton,
                 $`img.logo`().$({ src: `https://api.geode-sdk.org/v1/mods/${this.modID}/logo`, loading: "lazy" }),
@@ -60,15 +89,17 @@ export default class Result {
             ),
             contentsElement
         );
+        this.element.replaceWith(element);
+        this.element = element;
 
         this.fetchInfo();
     }
 
     /**
      * @param {any} block
-     * @returns {HTMLElement}
+     * @returns {Promise<HTMLElement>}
      */
-    createBlock(block) {
+    async createBlock(block) {
         let wrapper = $`div.wrapper`();
 
         let lineNumbers = $`div.line-nums`();
@@ -77,12 +108,12 @@ export default class Result {
         }
 
         let language = this.path.split("/").at(-1)?.split(".")?.at(-1); // file extension
-        if (!hljs.getLanguage(language)) language = "text";
-        let highlight = hljs.highlight(block.line, { language, ignoreIllegals: true });
+        if (this.path.endsWith("CMakeLists.txt")) language = "cmake";
+        let highlight = await manager.highlight(block.line, language)
 
         let lines = $`div.lines`();
         let lineNumber = block.start - 1;
-        for (let line of highlight.value.split("\n")) {
+        for (let line of highlight.split("\n")) {
             lineNumber++;
             let matchesThisLine = this.data.matches
                 .filter(match => match.line == lineNumber)

@@ -73,6 +73,7 @@ export default async function search() {
     let parsedResults = [];
     for (let data of json.results) {
         let result = new Result(data);
+        result.load();
         results.appendChild(result.element);
         parsedResults.push(result);
     }
