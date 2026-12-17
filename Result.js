@@ -133,9 +133,9 @@ export default class Result {
         // get all text nodes
         /** @type {Array<Text>} */
         let textNodes = []
-        let walker = document.createTreeWalker(htmlHighlightedLine, NodeFilter.SHOW_TEXT)
+        let walker = document.createTreeWalker(htmlHighlightedLine, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
-            textNodes.push(walker.currentNode)
+            textNodes.push(walker.currentNode);
         }
 
         let offset = 0;

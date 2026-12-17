@@ -55,12 +55,10 @@ async function search() {
 
     if (json.exitCode == 1) {
         // ripgrep exit code for nothing found
-        resultCount.innerText = "0 results! Search better."
+        resultCount.innerText = "0 results! Search better.";
         return;
     }
 
-    // 143 = 128+sigterm (15)
-    // both of these should be true but might as well check both
     if (json.premature) {
         err.classList.remove("error");
         err.style.display = "";
@@ -77,7 +75,7 @@ async function search() {
     resultCount.innerText = `${json.results.length} results from ${new Set(parsedResults.map(result => result.modID)).size} mods`;
 
     if (json.premature) {
-        results.appendChild($`img.sog`().$({ src: "/resources/sog.jpeg" }))
+        results.appendChild($`img.sog`().$({ src: "/resources/sog.jpeg" }));
     }
 }
 
