@@ -86,5 +86,5 @@ export default async function search() {
 }
 
 document.querySelector("#search-button").addEventListener("click", search);
-
+options.query.element.focus();
 if (options.query.getValue().trim() != "") search();
